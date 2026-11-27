@@ -5,6 +5,7 @@ import BookGrid from '../components/BookGrid'
 import GenreFilter from '../components/GenreFilter'
 import SearchBar from '../components/SearchBar'
 import SortControl from '../components/SortControl'
+import { useReadingList } from '../context/ReadingListContext'
 
 function HomePage() {
   const [search, setSearch] = useState('')
@@ -14,6 +15,7 @@ function HomePage() {
   const [genresLoading, setGenresLoading] = useState(true)
   const [genresError, setGenresError] = useState(false)
   const handleSearch = useCallback((value) => setSearch(value), [])
+  const { readingList } = useReadingList()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,6 +42,7 @@ function HomePage() {
 
       <main>
         <section className="intro" aria-labelledby="page-title">
+          <nav aria-label="Account"><Link to="/login">Log in</Link> · <Link to="/register">Register</Link> · <Link to="/spaces/book">Book a space</Link> · Reading list: {readingList.length}</nav>
           <p className="eyebrow"><span className="eyebrow-line" />A LITTLE MORE WELL READ</p>
           <h1 id="page-title">Find your next<br /><span>favorite.</span></h1>
           <p className="intro-copy">Good stories have a way of finding us. Browse the shelves and see what speaks to you.</p>

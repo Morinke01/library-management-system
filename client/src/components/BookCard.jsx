@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useReadingList } from '../context/ReadingListContext'
 
 function BookCard({ book }) {
   const available = Number(book.availableCopies) > 0
+  const { readingList, dispatch } = useReadingList()
+  const saved = readingList.some((item) => item.id === book.id)
 
   return (
     <article className="book-card">
@@ -24,6 +27,7 @@ function BookCard({ book }) {
           <Link className="card-link" to={`/books/${book.id}`} aria-label={`View details for ${book.title}`}>
             View details <span aria-hidden="true">↗</span>
           </Link>
+          <button type="button" onClick={() => dispatch({ type: saved ? 'REMOVE_BOOK' : 'ADD_BOOK', payload: saved ? book.id : book })}>{saved ? 'Remove from reading list' : 'Add to reading list'}</button>
         </div>
       </div>
     </article>

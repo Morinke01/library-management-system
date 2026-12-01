@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../lib/api'
+import { useReadingList } from '../context/ReadingListContext'
+import Navbar from '../components/Navbar'
 
 function BookDetail() {
   const { id } = useParams()
+  const { readingList, dispatch } = useReadingList()
   const [result, setResult] = useState(null)
+  const isSaved = result?.book ? readingList.some((book) => book.id === result.book.id) : false
 
   useEffect(() => {
     const controller = new AbortController()
@@ -31,6 +35,7 @@ function BookDetail() {
           <span className="brand-mark" aria-hidden="true"><span /></span>
           <span>open<span className="brand-light">shelf</span></span>
         </Link>
+        <Navbar />
         <Link className="back-link" to="/">← <span>Back to the catalog</span></Link>
       </header>
 
@@ -61,6 +66,15 @@ function BookDetail() {
                 <div><dt>Copies on shelf</dt><dd>{result.book.availableCopies} of {result.book.totalCopies}</dd></div>
                 <div><dt>ISBN</dt><dd>{result.book.isbn}</dd></div>
               </dl>
+              <button
+                className="button button-dark detail-reading-list-button"
+                type="button"
+                aria-pressed={isSaved}
+                onClick={() => dispatch({ type: isSaved ? 'REMOVE_BOOK' : 'ADD_BOOK', payload: isSaved ? result.book.id : result.book })}
+              >
+                {isSaved ? 'Remove from reading list' : 'Add to reading list'}
+                <span aria-hidden="true">{isSaved ? '✓' : '+'}</span>
+              </button>
               <Link className="button button-dark" to="/">Explore more books <span aria-hidden="true">→</span></Link>
             </div>
           </article>

@@ -50,9 +50,22 @@ async function main() {
   for (const book of books) {
     await prisma.book.upsert({
       where: { isbn: book.isbn },
-      update: book,
+      update: {
+        title: book.title,
+        author: book.author,
+        totalCopies: book.totalCopies,
+        genreId: book.genreId,
+      },
       create: book,
     });
+  }
+
+  for (const space of [
+    { name: 'Room A', capacity: 4 },
+    { name: 'Room B', capacity: 8 },
+    { name: 'Quiet Study Desk', capacity: 1 },
+  ]) {
+    await prisma.space.upsert({ where: { name: space.name }, update: { capacity: space.capacity }, create: space });
   }
 
   const librarianEmail = process.env.LIBRARIAN_EMAIL?.toLowerCase();

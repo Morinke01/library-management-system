@@ -36,12 +36,12 @@ function HomePage() {
           <span className="brand-mark" aria-hidden="true"><span /></span>
           <span>open<span className="brand-light">shelf</span></span>
         </Link>
+        <Navbar />
         <a className="header-note" href="#catalog">The community library <span aria-hidden="true">↘</span></a>
       </header>
 
       <main>
         <section className="intro" aria-labelledby="page-title">
-          <Navbar />
           <p className="eyebrow"><span className="eyebrow-line" />A LITTLE MORE WELL READ</p>
           <h1 id="page-title">Find your next<br /><span>favorite.</span></h1>
           <p className="intro-copy">Good stories have a way of finding us. Browse the shelves and see what speaks to you.</p>
@@ -72,7 +72,7 @@ function HomePage() {
             <SortControl sortBy={sortBy} onSortChange={setSortBy} />
           </div>
 
-          <BookGrid genreId={genreId} search={search} sortBy={sortBy} />
+          <BookGrid key={JSON.stringify([genreId, search, sortBy])} genreId={genreId} search={search} sortBy={sortBy} />
         </section>
       </main>
 

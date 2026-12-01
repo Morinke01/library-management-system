@@ -6,6 +6,7 @@ import GenreFilter from '../components/GenreFilter'
 import SearchBar from '../components/SearchBar'
 import SortControl from '../components/SortControl'
 import Navbar from '../components/Navbar'
+import BookCover from '../components/BookCover'
 
 function HomePage() {
   const [search, setSearch] = useState('')
@@ -14,6 +15,7 @@ function HomePage() {
   const [genres, setGenres] = useState([])
   const [genresLoading, setGenresLoading] = useState(true)
   const [genresError, setGenresError] = useState(false)
+  const [featuredBook, setFeaturedBook] = useState(null)
   const handleSearch = useCallback((value) => setSearch(value), [])
 
   useEffect(() => {
@@ -25,6 +27,16 @@ function HomePage() {
       })
       .finally(() => {
         if (!controller.signal.aborted) setGenresLoading(false)
+      })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api.get('/books', { params: { page: 1, limit: 1, sortBy: 'title' }, signal: controller.signal })
+      .then(({ data }) => setFeaturedBook(data.data?.[0] || null))
+      .catch((error) => {
+        if (error.name !== 'CanceledError') setFeaturedBook(null)
       })
     return () => controller.abort()
   }, [])
@@ -45,10 +57,10 @@ function HomePage() {
           <p className="eyebrow"><span className="eyebrow-line" />A LITTLE MORE WELL READ</p>
           <h1 id="page-title">Find your next<br /><span>favorite.</span></h1>
           <p className="intro-copy">Good stories have a way of finding us. Browse the shelves and see what speaks to you.</p>
-          <div className="intro-decoration" aria-hidden="true">
-            <span className="deco-circle deco-circle-one" /><span className="deco-circle deco-circle-two" />
-            <span className="deco-caption">Take your time.<br />Stay a little.</span>
-          </div>
+          {featuredBook && <aside className="intro-feature" aria-label="Featured book">
+            <div className="feature-cover-wrap"><BookCover book={featuredBook} className="featured-cover" /><span className="feature-sticker">FEATURED</span></div>
+            <div className="feature-copy"><p className="feature-kicker">A BOOK FROM THE SHELVES</p><span className="genre-tag">{featuredBook.genre?.name || 'Library pick'}</span><p className="feature-author">by {featuredBook.author}</p><Link to={`/books/${featuredBook.id}`}>Discover the book <span aria-hidden="true">↗</span></Link></div>
+          </aside>}
         </section>
 
         <section className="catalog-section" id="catalog" aria-labelledby="catalog-heading">

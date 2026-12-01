@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useReadingList } from '../context/ReadingListContext'
 import Navbar from '../components/Navbar'
 import api from '../lib/api'
+import BookCover from '../components/BookCover'
 
 export default function ReadingListPage() {
   const { readingList, dispatch } = useReadingList()
@@ -49,7 +50,7 @@ export default function ReadingListPage() {
           <div className="reading-list-items">
             {readingList.map((book) => (
               <article className="reading-list-item" key={book.id}>
-                <div className="reading-book-mark" aria-hidden="true">{book.title?.trim().charAt(0).toUpperCase() || 'B'}</div>
+                <BookCover book={book} className="reading-book-cover" />
                 <div className="reading-book-copy"><span className="genre-tag">{book.genre?.name || 'Library edition'}</span><h2><Link to={`/books/${book.id}`}>{book.title}</Link></h2><p>by {book.author}</p></div>
                 <span className={`availability ${Number(book.availableCopies) > 0 ? 'is-available' : 'is-unavailable'}`}><span className="availability-dot" />{Number(book.availableCopies) > 0 ? 'Available' : 'Checked out'}</span>
                 <button className="remove-book" type="button" onClick={() => dispatch({ type: 'REMOVE_BOOK', payload: book.id })} aria-label={`Remove ${book.title} from reading list`}>Remove</button>

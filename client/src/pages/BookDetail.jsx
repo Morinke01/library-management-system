@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../lib/api'
 import { useReadingList } from '../context/ReadingListContext'
 import Navbar from '../components/Navbar'
+import BookCover from '../components/BookCover'
 
 function BookDetail() {
   const { id } = useParams()
@@ -46,14 +47,7 @@ function BookDetail() {
           <div className="status-panel status-error" role="alert"><span className="status-symbol">!</span><h1>Book unavailable</h1><p>{result.error}</p><Link className="button button-dark" to="/">Return to catalog</Link></div>
         ) : result.book && (
           <article className="detail-layout">
-            <div className="detail-cover" aria-label={`Decorative cover for ${result.book.title}`}>
-              <span className="detail-cover-overline">OPEN SHELF · COLLECTION</span>
-              <span className="detail-cover-initial">{result.book.title?.trim().charAt(0).toUpperCase() || 'B'}</span>
-              <span className="detail-cover-rule" />
-              <span className="detail-cover-title">{result.book.title}</span>
-              <span className="detail-cover-author">{result.book.author}</span>
-              <span className="detail-cover-bottom">A STORY TO KEEP</span>
-            </div>
+            <BookCover book={result.book} className="detail-cover" />
             <div className="detail-copy">
               <p className="eyebrow eyebrow-muted">BOOK DETAILS</p>
               <span className="genre-tag detail-genre">{result.book.genre?.name || 'Uncategorized'}</span>

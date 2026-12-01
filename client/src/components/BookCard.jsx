@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useReadingList } from '../context/ReadingListContext'
+import BookCover from './BookCover'
 
 function BookCard({ book }) {
   const available = Number(book.availableCopies) > 0
@@ -8,11 +9,7 @@ function BookCard({ book }) {
 
   return (
     <article className="book-card">
-      <div className="book-card-art" aria-hidden="true">
-        <span className="book-art-mark">{book.title?.trim().charAt(0).toUpperCase() || 'B'}</span>
-        <span className="book-art-rule" />
-        <span className="book-art-genre">{book.genre?.name || 'Library edition'}</span>
-      </div>
+      <BookCover book={book} className="book-card-art" />
       <div className="book-card-content">
         <div className="book-card-meta">
           <span className="genre-tag">{book.genre?.name || 'Uncategorized'}</span>

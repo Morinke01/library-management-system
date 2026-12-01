@@ -3,6 +3,11 @@ import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
+function timeToMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -12,7 +17,9 @@ export class BookingsService {
   }
 
   async create(userId: number, dto: CreateBookingDto) {
-    if (dto.endTime <= dto.startTime) throw new BadRequestException('endTime must be later than startTime');
+    if (timeToMinutes(dto.endTime) <= timeToMinutes(dto.startTime)) {
+      throw new BadRequestException('endTime must be later than startTime');
+    }
     const date = new Date(`${dto.date.slice(0, 10)}T00:00:00.000Z`);
     const startTime = new Date(`1970-01-01T${dto.startTime}:00.000Z`);
     const endTime = new Date(`1970-01-01T${dto.endTime}:00.000Z`);

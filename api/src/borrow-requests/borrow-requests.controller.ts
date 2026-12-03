@@ -19,6 +19,19 @@ export class BorrowRequestsController {
   @Get('mine')
   findMine(@Req() req: { user: { userId: number } }) { return this.service.findMine(req.user.userId); }
 
+  @Get('waitlist/mine')
+  findMyWaitlist(@Req() req: { user: { userId: number } }) { return this.service.findMyWaitlist(req.user.userId); }
+
+  @Post('waitlist')
+  joinWaitlist(@Req() req: { user: { userId: number } }, @Body() dto: CreateBorrowRequestDto) {
+    return this.service.joinWaitlist(req.user.userId, dto.bookId);
+  }
+
+  @Patch('waitlist/:id/cancel')
+  cancelWaitlist(@Req() req: { user: { userId: number } }, @Param('id', ParseIntPipe) id: number) {
+    return this.service.cancelWaitlist(req.user.userId, id);
+  }
+
   @Get()
   @UseGuards(RolesGuard)
   @Roles('LIBRARIAN')

@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { BorrowStatus, Prisma } from '@prisma/client';
+import { BorrowStatus, Prisma, WaitlistStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto';
@@ -27,6 +27,30 @@ export class BorrowRequestsService {
 
   findMine(userId: number) {
     return this.prisma.borrowRequest.findMany({ where: { userId }, orderBy: { requestDate: 'desc' } });
+  }
+
+  async joinWaitlist(userId: number, bookId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const book = await tx.book.findUnique({ where: { id: bookId } });
+      if (!book) throw new NotFoundException('Book not found');
+      if (book.availableCopies > 0) throw new ConflictException('Copies are available; submit a borrow request instead');
+      const existing = await tx.waitlistEntry.findFirst({ where: { userId, bookId, status: WaitlistStatus.WAITING } });
+      if (existing) throw new ConflictException('You are already on this book’s waitlist');
+      return tx.waitlistEntry.create({ data: { userId, bookId } });
+    });
+  }
+
+  findMyWaitlist(userId: number) {
+    return this.prisma.waitlistEntry.findMany({
+      where: { userId }, include: { book: true }, orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async cancelWaitlist(userId: number, id: number) {
+    const entry = await this.prisma.waitlistEntry.findFirst({ where: { id, userId } });
+    if (!entry) throw new NotFoundException('Waitlist entry not found');
+    if (entry.status !== WaitlistStatus.WAITING) throw new ConflictException('This waitlist entry is already closed');
+    return this.prisma.waitlistEntry.update({ where: { id }, data: { status: WaitlistStatus.CANCELLED } });
   }
 
   async update(id: number, dto: UpdateBorrowRequestDto) {
@@ -84,6 +108,21 @@ export class BorrowRequestsService {
       }
       const changed = await tx.borrowRequest.updateMany({ where: { id, status: request.status }, data });
       if (!changed.count) throw new ConflictException('This borrow request changed while you were updating it');
+      if (dto.status === BorrowStatus.RETURNED && (request.status === BorrowStatus.BORROWED || request.status === BorrowStatus.OVERDUE)) {
+        const next = await tx.waitlistEntry.findFirst({
+          where: { bookId: request.bookId, status: WaitlistStatus.WAITING }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          include: { book: true },
+        });
+        if (next) {
+          const promoted = await tx.waitlistEntry.updateMany({ where: { id: next.id, status: WaitlistStatus.WAITING }, data: { status: WaitlistStatus.FULFILLED } });
+          if (promoted.count) {
+            await tx.book.update({ where: { id: request.bookId }, data: { availableCopies: { decrement: 1 } } });
+            await tx.borrowRequest.create({
+              data: { userId: next.userId, bookId: next.bookId, bookTitle: next.book.title, bookAuthor: next.book.author },
+            });
+          }
+        }
+      }
       return tx.borrowRequest.findUniqueOrThrow({ where: { id } });
     });
   }

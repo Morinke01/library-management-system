@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { JwtAuthGuard } from '../src/auth/jwt-auth.guard';
 import { BorrowRequestsService } from '../src/borrow-requests/borrow-requests.service';
 import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
 
 describe('Borrow request routes (e2e)', () => {
   let app: INestApplication<App>;
@@ -18,6 +19,7 @@ describe('Borrow request routes (e2e)', () => {
   beforeAll(async () => {
     process.env.JWT_SECRET = 'e2e-test-secret';
     const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService).useValue({})
       .overrideProvider(BorrowRequestsService).useValue(borrowRequests)
       .overrideGuard(JwtAuthGuard).useValue({
         canActivate: (context) => {

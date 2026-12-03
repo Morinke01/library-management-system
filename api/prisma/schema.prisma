@@ -66,6 +66,8 @@ model User {
 }
 
 model BorrowRequest {
+  // true while a copy is already held for this request (waitlist promotion)
+  reserved   Boolean @default(false)
   id          Int          @id @default(autoincrement())
   userId      Int
   bookId      Int

@@ -12,7 +12,11 @@ export class BorrowRequestsService {
   async create(userId: number, dto: CreateBorrowRequestDto) {
     const book = await this.prisma.book.findUnique({ where: { id: dto.bookId } });
     if (!book) throw new NotFoundException('Book not found');
-    if (book.availableCopies < 1) throw new ConflictException('No copies are currently available');
+    const open = await this.prisma.borrowRequest.findFirst({
+      where: { userId, bookId: book.id, status: { in: [BorrowStatus.REQUESTED, BorrowStatus.APPROVED, BorrowStatus.BORROWED, BorrowStatus.OVERDUE] } },
+    });
+    if (open) throw new ConflictException('You already have an active request for this book');
+    if (book.availableCopies < 1) throw new ConflictException('No copies are currently available. Join the waitlist from the book page.');
     return this.prisma.borrowRequest.create({
       data: { userId, bookId: book.id, bookTitle: book.title, bookAuthor: book.author },
     });

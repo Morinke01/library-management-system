@@ -32,9 +32,12 @@ export default function Navbar() {
     const submittedIds = results.flatMap((result, index) => result.status === 'fulfilled' ? [readingList[index].id] : [])
     submittedIds.forEach((id) => dispatch({ type: 'REMOVE_BOOK', payload: id }))
     const failedCount = results.length - submittedIds.length
+    const reasons = results.flatMap((result, index) => result.status === 'rejected'
+      ? [`${readingList[index].title}: ${result.reason.response?.data?.message || 'Could not send the request.'}`]
+      : [])
     setFeedback({
       message: failedCount
-        ? `${submittedIds.length} request${submittedIds.length === 1 ? '' : 's'} sent; ${failedCount} failed. Unsent books remain in your list.`
+        ? `${submittedIds.length} request${submittedIds.length === 1 ? '' : 's'} sent; ${failedCount} failed. ${reasons.join(' ')}`
         : `${submittedIds.length} borrow request${submittedIds.length === 1 ? '' : 's'} sent successfully.`,
     })
     setSubmitting(false)

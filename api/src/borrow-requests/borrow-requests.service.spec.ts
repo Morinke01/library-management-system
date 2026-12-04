@@ -99,4 +99,15 @@ describe('BorrowRequestsService waitlist', () => {
 
     expect(tx.book.update).not.toHaveBeenCalled();
   });
+
+  it('rejects a second borrow request while one is still active', async () => {
+    const create = jest.fn();
+    const prisma = {
+      book: { findUnique: jest.fn().mockResolvedValue({ id: 4, availableCopies: 1 }) },
+      borrowRequest: { findFirst: jest.fn().mockResolvedValue({ id: 3 }), create },
+    } as unknown as PrismaService;
+
+    await expect(new BorrowRequestsService(prisma).create(2, { bookId: 4 })).rejects.toBeInstanceOf(ConflictException);
+    expect(create).not.toHaveBeenCalled();
+  });
 });

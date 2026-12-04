@@ -1,37 +1,111 @@
-# Library Management System
+# Open Shelf: Library Management System
 
-A NestJS API backed by PostgreSQL and Prisma for managing a library catalog.
+A community library web app where patrons find and borrow books, join waitlists and book study spaces, and librarians manage requests and bookings.
 
-## Development setup
+- **Live app:** https://library-management-system-roan-five.vercel.app/
+- **Live API:** https://library-management-system-xmb4.onrender.com (try [`/books`](https://library-management-system-xmb4.onrender.com/books))
 
-1. Change into the API directory and install dependencies:
+The API is on a hosting plan that may take a while to respond to the first request after being idle.
 
-   ```bash
-   cd api
-   npm install
-   ```
+## Sustainable Development Goal
 
-2. Copy `.env.example` to `.env` and set `DATABASE_URL` and `DIRECT_URL` to your Supabase PostgreSQL session-pooler connection string. Keep `.env` private.
+Open Shelf supports **SDG 4: Quality Education**. It makes books and study spaces easier to find and share: patrons can see what is available, queue fairly for books that are out, and reserve a place to study.
 
-3. Apply migrations and seed the catalog:
+## Features
 
-   ```bash
-   npx prisma migrate dev
-   npx prisma db seed
-   ```
+**Patrons**
+- Browse, search, filter by genre and sort the catalog
+- Register and log in
+- Keep a reading list and send it as borrow requests
+- Track request status, due dates and fines
+- Book a study space, with double-booking prevented
 
-4. Start the API in development mode:
+**Librarians**
+- Approve or reject borrow requests and set due dates
+- Mark books borrowed, overdue and returned
+- View and cancel space bookings
+- Manage books and genres through the API
 
-   ```bash
-   npm run start:dev
-   ```
+**Advanced feature: book waitlist**
+- Join the queue when every copy of a book is out, and leave at any time
+- A returned copy is held for the longest-waiting patron, who gets a borrow request automatically
+- Cancelling a held request passes the copy to the next person
+- Duplicate waiting entries and duplicate active requests are blocked
 
-## Schema Decisions
+**Rules**
+- Overdue fine: 10 units per day late (a part day counts as a full day), calculated by the API
+- Librarian actions are protected by JWT authentication and role checks
 
-`Book` references `Genre` through the `genreId` foreign key. A genre is a shared piece of catalog data that can belong to many books, so storing it as its own row avoids repeating genre names on every book. The relation also lets PostgreSQL enforce that each book points to an existing genre and makes it straightforward to query books together with their genre.
+**Known limitation:** when a librarian adds copies of a book, patrons already waiting are not promoted automatically.
 
-`User` stores a `Role` enum with `PATRON` and `LIBRARIAN` values. This keeps role values consistent and makes the intended user roles explicit in the schema.
+## Tech stack
 
-## Prisma and document databases
+| Part | Technology |
+|---|---|
+| Frontend | React, React Router, Axios, Vite |
+| Backend | NestJS, Passport JWT, class-validator |
+| Database | PostgreSQL (Supabase), Prisma |
+| Testing | Jest, Supertest |
+| Hosting | Vercel (client), Render (API) |
 
-One difference I noticed is that Prisma makes relationships explicit with models and foreign keys. In a document database, related data is often embedded in a document, which can make reads convenient but can duplicate shared data such as a genre name across many books.
+## Screenshots
+
+### Catalog
+![Catalog](docs/screenshots/catalog.png)
+
+### Book page with waitlist
+![Waitlist](docs/screenshots/waitlist.png)
+
+### My requests
+![My requests](docs/screenshots/my-requests.png)
+
+### Study space booking
+![Space booking](docs/screenshots/booking.png)
+
+### Librarian desk
+![Librarian desk](docs/screenshots/librarian.png)
+
+## Setup
+
+You need Node.js 24.9 or newer and a PostgreSQL database.
+
+### API
+
+```bash
+cd api
+npm install
+cp .env.example .env
+```
+
+In `api/.env`, set `DATABASE_URL`, `DIRECT_URL` and `JWT_SECRET`. To create a librarian account when seeding, also set `LIBRARIAN_EMAIL` and `LIBRARIAN_PASSWORD`. Never commit this file.
+
+```bash
+npx prisma generate
+npx prisma migrate deploy
+npx prisma db seed      # use on a new database; it resets seeded books' copy totals
+npm run start:dev       # http://localhost:3000
+```
+
+### Client
+
+```bash
+cd client
+npm install
+cp .env.example .env    # VITE_API_URL=http://localhost:3000
+npm run dev             # http://localhost:5173
+```
+
+## Testing
+
+```bash
+cd api
+npm test            # unit tests: waitlist, booking conflicts, fines
+npm run test:e2e    # HTTP tests: role checks, booking and waitlist routes
+```
+
+The tests mock the database.
+
+## More
+
+- [Deployment notes](DEPLOYMENT.md)
+- [Contributions](CONTRIBUTIONS.md)

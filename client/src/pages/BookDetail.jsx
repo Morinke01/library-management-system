@@ -9,6 +9,8 @@ function BookDetail() {
   const { id } = useParams()
   const { readingList, dispatch } = useReadingList()
   const [result, setResult] = useState(null)
+  const [waitlistMessage, setWaitlistMessage] = useState('')
+  const [waitlistBusy, setWaitlistBusy] = useState(false)
   const isSaved = result?.book ? readingList.some((book) => book.id === result.book.id) : false
 
   useEffect(() => {
@@ -69,6 +71,26 @@ function BookDetail() {
                 {isSaved ? 'Remove from reading list' : 'Add to reading list'}
                 <span aria-hidden="true">{isSaved ? '✓' : '+'}</span>
               </button>
+              {Number(result.book.availableCopies) === 0 && (
+                <div className="waitlist-panel">
+                  <p>Join the waitlist and we’ll reserve the next returned copy for you.</p>
+                  {localStorage.getItem('access_token') ? (
+                    <button className="button button-dark" type="button" disabled={waitlistBusy} onClick={async () => {
+                      setWaitlistBusy(true)
+                      setWaitlistMessage('')
+                      try {
+                        await api.post('/borrow-requests/waitlist', { bookId: result.book.id })
+                        setWaitlistMessage('You’re on the waitlist. Check My requests for updates.')
+                      } catch (error) {
+                        setWaitlistMessage(error.response?.data?.message || 'Could not join the waitlist.')
+                      } finally {
+                        setWaitlistBusy(false)
+                      }
+                    }}>{waitlistBusy ? 'Joining…' : 'Join waitlist'}</button>
+                  ) : <Link className="button button-dark" to="/login">Sign in to join</Link>}
+                  {waitlistMessage && <p role="status">{waitlistMessage}</p>}
+                </div>
+              )}
               <Link className="button button-dark" to="/">Explore more books <span aria-hidden="true">→</span></Link>
             </div>
           </article>

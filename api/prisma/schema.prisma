@@ -27,6 +27,12 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum WaitlistStatus {
+  WAITING
+  FULFILLED
+  CANCELLED
+}
+
 model Genre {
   id   Int    @id @default(autoincrement())
   name String @unique
@@ -44,6 +50,7 @@ model Book {
   genreId         Int
   genre           Genre    @relation(fields: [genreId], references: [id])
   borrowRequests  BorrowRequest[]
+  waitlistEntries WaitlistEntry[]
 }
 
 model User {
@@ -54,10 +61,13 @@ model User {
   role         Role     @default(PATRON)
   createdAt    DateTime @default(now())
   borrowRequests BorrowRequest[]
+  waitlistEntries WaitlistEntry[]
   bookings Booking[]
 }
 
 model BorrowRequest {
+  // true while a copy is already held for this request (waitlist promotion)
+  reserved   Boolean @default(false)
   id          Int          @id @default(autoincrement())
   userId      Int
   bookId      Int
@@ -73,6 +83,19 @@ model BorrowRequest {
 
   @@index([userId, status])
   @@index([bookId, status])
+}
+
+model WaitlistEntry {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  bookId    Int
+  status    WaitlistStatus @default(WAITING)
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id])
+  book      Book           @relation(fields: [bookId], references: [id])
+
+  @@index([bookId, status, createdAt])
+  @@index([userId, status])
 }
 
 model Space {

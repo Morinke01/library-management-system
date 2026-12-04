@@ -24,8 +24,11 @@ export default function ReadingListPage() {
     const submitted = results.flatMap((result, index) => result.status === 'fulfilled' ? [readingList[index]] : [])
     submitted.forEach((book) => dispatch({ type: 'REMOVE_BOOK', payload: book.id }))
     const failed = results.length - submitted.length
+    const reasons = results.flatMap((result, index) => result.status === 'rejected'
+      ? [`${readingList[index].title}: ${result.reason.response?.data?.message || 'Could not send the request.'}`]
+      : [])
     setMessage(failed
-      ? { error: `${submitted.length} request${submitted.length === 1 ? '' : 's'} sent. ${failed} failed; those books remain here so you can retry.` }
+      ? { error: `${submitted.length} request${submitted.length === 1 ? '' : 's'} sent. ${failed} failed. ${reasons.join(' ')}` }
       : { success: `${submitted.length} borrow request${submitted.length === 1 ? '' : 's'} sent successfully.` })
     setSubmitting(false)
   }
